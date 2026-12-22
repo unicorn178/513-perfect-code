@@ -1,0 +1,3 @@
+This is a Qiskit implementation of the $[5,1,3]$ perfect quantum error correction code. Because this was made for the Qiskit Fall Fest 2026 Hackathon, most of the code for error correction is contained in a Jupyter notebook (perfect.ipynb), along with some terminology regarding quantum error correction, including notation and the idea of stabilizers.
+
+The rest of the code is for functions of the error correcting code not covered in the Jupyter notebook, including initialization and logical gates (X, Z, and the Hadamard gate.)
