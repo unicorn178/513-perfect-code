@@ -1,0 +1,14 @@
+# Core quantum SDK and simulator
+qiskit>=1.0,<3.0
+qiskit-aer>=0.14
+
+# Circuit drawing (used by circuit.draw('mpl'))
+matplotlib>=3.7
+pylatexenc>=2.10
+
+# Used by perfect_statevector.py
+numpy>=1.24
+
+# Running the notebook
+notebook>=7.0
+ipykernel>=6.0
