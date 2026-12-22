@@ -30,7 +30,7 @@ S3 = Z X I X Z
 | File | Purpose |
 |------|---------|
 | `perfect.ipynb` | Main walkthrough. Explains the notation and stabilizers, prepares logical $\lvert 0 \rangle$, injects an error, runs the syndrome-extraction circuit on the Aer simulator, and includes an extension on two simultaneous errors. |
-| `perfect_statevector.py` | Builds logical $\lvert 0 \rangle$ from $\lvert 00000 \rangle$ using gates, then verifies the stabilizer expectation values on the resulting statevector. |
+| `perfect_statevector.py` | Builds logical $\lvert 0 \rangle$ from $\lvert 00000 \rangle$ using gates instead of using the Statevector method and verifies the stabilizer expectation values on the resulting statevector. |
 | `logical_operators.py` | Logical gate helpers ($X$, $Z$, Hadamard). **Incomplete**; see the to-do list. |
 | `requirements.txt` | Python dependencies. |
 
@@ -38,16 +38,7 @@ Because the project was written for a hackathon, most of the error-detection log
 
 ### How syndrome extraction works
 
-Each stabilizer is measured with its own ancilla qubit. The ancilla is put in superposition with a Hadamard, used as the control for a controlled-$X$ or controlled-$Z$ on each qubit the stabilizer acts on, and then hit with a second Hadamard before measurement. Phase kickback moves the stabilizer's eigenvalue onto the ancilla, so the data qubits are never measured directly and the encoded state is not collapsed. An ancilla reading of `0` means the stabilizer is unchanged; `1` means its sign was flipped. The four ancilla bits together form the syndrome, and the notebook includes a table mapping each of the 16 syndromes to its error.
-
-## Design approach
-
-The code is organized as plain Python modules of small, single-purpose functions rather than a class hierarchy. A few conventions are used consistently:
-
-- **Circuit-in, gates-out helpers.** Each function takes a `QuantumCircuit` and appends gates to it in place (for example, `stabilize(circuit, index)` in the notebook and `logical_x(circuit)` in `logical_operators.py`). This is a lightweight builder-style pattern: a larger circuit is assembled by calling small helpers in sequence.
-- **Composition over inheritance.** Sub-circuits (encoding, error injection, syndrome detection) are built separately and then combined with `QuantumCircuit.compose(...)` onto the correct qubit indices, which keeps each stage easy to draw and debug on its own.
-- **Separation of concerns.** Reusable pieces (encoding, logical operators) live in `.py` files, and the notebook is the narrative and demonstration layer on top.
-- **Reproducibility.** The notebook seeds Python's `random` module so the "random" error is the same on every run, and it also has a `customError` switch for trying specific errors by hand.
+Each stabilizer is measured with its own ancilla qubit. The ancilla is put in superposition with a Hadamard, used as the control for a controlled-X or controlled-Z on each qubit the stabilizer acts on, and then hit with a second Hadamard before measurement. Phase kickback moves the stabilizer's eigenvalue onto the ancilla, so the data qubits are never measured directly and the encoded state is not collapsed. An ancilla reading of `0` means the stabilizer is unchanged; `1` means its sign was flipped. The four ancilla bits together form the syndrome, and the notebook includes a table mapping each of the 16 syndromes to its error.
 
 ## Getting started
 
@@ -81,21 +72,20 @@ The notebook was developed on Python 3.13.
 This is a hackathon project and several parts are unfinished. In rough priority order:
 
 - [ ] **`logical_operators.py` is incomplete and needs further work.**
-  - [ ] The logical Hadamard (`logical_h`) is unverified. It applies $H$ to all five qubits followed by two swaps, and the source comment itself says it may not be correct. It needs to be checked against the stabilizer group and the logical $X$/$Z$ operators.
+  - [ ] The logical Hadamard (`logical_h`) is unverified. It applies $H$ to all five qubits followed by two swaps, and the source comment itself says it may not be correct. It needs to be checked against the stabilizer group and the logical $X$/ $Z$ operators.
   - [ ] Logical $X$ and $Z$ (`X` or `Z` on all five qubits) have not been tested against the encoded states.
   - [ ] The functions use a mutable default argument (`circuit = qiskit.QuantumCircuit(5)`), so every call without an argument modifies the same shared circuit. They should require a circuit, or default to `None` and create a new one.
   - [ ] Unused imports (`Statevector`, `Pauli`) should be removed or put to use in tests.
 - [ ] **Error correction is only half implemented.** The notebook detects errors and explains the syndrome lookup table, but does not yet apply the corrective gate conditioned on the syndrome and then re-check that the state is restored.
-- [ ] **Encoding is limited to logical $\lvert 0 \rangle$.** The notebook initializes the state from a hard-coded amplitude vector; adding an encoding circuit for logical $\lvert 1 \rangle$ and for arbitrary logical states would make the code reusable. The encoder in `perfect_statevector.py` should also be moved into a function.
+- [ ] **Encoding is limited to logical $\lvert 0 \rangle$.** The notebook initializes the state from a hard-coded amplitude vector; adding an encoding circuit for logical $\lvert 1 \rangle$ and for arbitrary logical states would make the code reusable. 
 - [ ] **No tests.** A small `pytest` suite should check stabilizer eigenvalues, logical operator action, and the syndrome table.
 - [ ] **No noise model.** All errors are injected by hand. Using Aer's noise models would allow measuring the logical error rate against the physical one.
 - [ ] **Two-error case.** The notebook shows that two errors produce a syndrome that matches neither error, so the code detects the problem but cannot correct it. A fuller analysis of which multi-qubit errors alias to which syndromes is still open.
-- [ ] **Cleanup.** `perfect_statevector.py` imports `sympy` without using it, and logic duplicated between the script and notebook should be consolidated into a shared module.
+- [ ] **Cleanup.** Logic duplicated between the script and notebook should be consolidated into a shared module.
 
 ## References
 
-- Laflamme, Miquel, Paz, and Zurek, "Perfect Quantum Error Correction Code," 1996. [arXiv:quant-ph/9602019](https://arxiv.org/abs/quant-ph/9602019)
-- Bennett, DiVincenzo, Smolin, and Wootters, "Mixed State Entanglement and Quantum Error Correction," 1996. [arXiv:quant-ph/9604024](https://arxiv.org/abs/quant-ph/9604024)
+- Error Correction Zoo, "[[5,1,3]] Five-qubit perfect code," 1996. [errorcorrectionzoo.org/c/stab_5_1_3](https://errorcorrectionzoo.org/c/stab_5_1_3)
 - Nielsen and Chuang, *Quantum Computation and Quantum Information*, Ch. 10.
 - [Qiskit documentation](https://docs.quantum.ibm.com/)
 
