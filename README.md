@@ -2,6 +2,8 @@
 
 A Qiskit implementation of the $[5,1,3]$ "perfect" quantum error correcting code, built for the **Qiskit Fall Fest 2026 Hackathon**. The project walks through how the code encodes one logical qubit into five physical qubits, how stabilizer measurements detect single-qubit errors, and what happens when the code is pushed past its limits.
 
+I would like to give credit to my hackathon teammates (Github IDs appledonut-dev and KJ54d87).
+
 ## Background
 
 Quantum error correcting codes are written in $[n, k, d]$ notation:
